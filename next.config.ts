@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    loader: 'cloudinary',
+    path: 'https://res.cloudinary.com/demo/image/fetch/',
     remotePatterns: [
       {
         protocol: 'https',
