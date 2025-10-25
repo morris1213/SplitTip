@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, useMemo, useRef, type ChangeEvent } from "react";
+import { useState, useMemo, type ChangeEvent } from "react";
 import {
-  Camera,
   Minus,
   Plus,
   Users,
   Wallet,
   Percent,
-  Loader2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,19 +21,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SplitTipLogo } from "@/components/icons";
-import { useToast } from "@/hooks/use-toast";
-import { scanReceipt } from "@/app/actions";
 
 const tipOptions = [15, 20, 25];
 
 export function TippingCalculator() {
-  const { toast } = useToast();
   const [bill, setBill] = useState<number | string>("");
   const [tipPercentage, setTipPercentage] = useState<number>(15);
   const [customTip, setCustomTip] = useState<number | string>("");
   const [splitCount, setSplitCount] = useState<number>(1);
-  const [isScanning, setIsScanning] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const billValue = useMemo(() => {
     const parsed = parseFloat(String(bill));
@@ -74,57 +67,6 @@ export function TippingCalculator() {
     setSplitCount((prev) => Math.max(1, prev + increment));
   };
 
-  const handleScanClick = () => {
-    fileInputRef.current?.click();
-  };
-  
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setIsScanning(true);
-    try {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = async () => {
-        const dataUri = reader.result as string;
-        const result = await scanReceipt({ dataUri });
-
-        if (result.success && typeof result.billAmount === 'number') {
-          setBill(result.billAmount.toFixed(2));
-          toast({
-            title: "Scan Successful",
-            description: `Bill amount set to $${result.billAmount.toFixed(2)}.`,
-          });
-        } else {
-          toast({
-            variant: "destructive",
-            title: "Scan Failed",
-            description: result.error || "Could not read the bill amount.",
-          });
-        }
-      };
-      reader.onerror = () => {
-        toast({
-            variant: "destructive",
-            title: "File Error",
-            description: "Could not read the selected file.",
-        });
-      }
-    } catch (error) {
-       const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
-      toast({
-        variant: "destructive",
-        title: "Scan Error",
-        description: errorMessage,
-      });
-    } finally {
-        setIsScanning(false);
-        if (fileInputRef.current) {
-          fileInputRef.current.value = "";
-        }
-    }
-  };
 
   return (
     <Card className="w-full max-w-md mx-auto shadow-2xl bg-card/80 backdrop-blur-sm border-primary/20 transition-all duration-300">
@@ -148,16 +90,6 @@ export function TippingCalculator() {
               onChange={handleBillChange}
               className="text-3xl h-14 font-headline tracking-wider pl-1 border-0 border-b-2 bg-transparent rounded-none focus-visible:ring-0 focus:border-primary transition-colors"
             />
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              className="hidden"
-              accept="image/*"
-            />
-            <Button size="icon" variant="ghost" className="rounded-full" onClick={handleScanClick} disabled={isScanning} aria-label="Scan Receipt">
-              {isScanning ? <Loader2 className="animate-spin" /> : <Camera />}
-            </Button>
           </div>
         </div>
 
